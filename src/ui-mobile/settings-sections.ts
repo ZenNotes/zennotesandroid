@@ -1,6 +1,7 @@
 /**
- * Settings sections the phone layout keeps out of the section list (MCP, CLI
- * and Keymap; see HIDDEN_SETTINGS_SECTIONS in MobileShell).
+ * Settings sections the phone layout keeps out of the section list
+ * (Connectors, titled MCP before core 2.96.0, CLI and Keymap; see
+ * HIDDEN_SETTINGS_SECTIONS in MobileShell).
  *
  * The rows were hidden once, when the Settings panel mounted. Core rebuilds
  * the section list whenever the Settings search empties, so typing anything

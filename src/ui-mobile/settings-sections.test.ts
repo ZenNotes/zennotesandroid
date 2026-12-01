@@ -34,14 +34,14 @@ class Aside implements SectionList {
   rows: Row[] = []
   constructor() { this.rebuild() }
   rebuild(): void {
-    this.rows = ['Appearance', 'Typography', 'Editor', 'Tasks', 'Keymap', 'Vault', 'Cloud', 'Templates', 'MCP', 'CLI', 'About']
+    this.rows = ['Appearance', 'Typography', 'Editor', 'Tasks', 'Keymap', 'Vault', 'Cloud', 'Templates', 'Connectors', 'CLI', 'About']
       .map((label) => new Row(` ${label} `))
   }
   querySelectorAll(): Iterable<SectionRow> { return this.rows }
   visible(): string[] { return this.rows.filter((row) => !row.hidden).map((row) => row.textContent.trim()) }
 }
 
-const PHONE = new Set(['MCP', 'CLI', 'Keymap'])
+const PHONE = new Set(['Connectors', 'CLI', 'Keymap'])
 
 describe('hideSettingsSectionRows', () => {
   it('hides the desktop-only sections by their label', () => {
@@ -72,6 +72,22 @@ describe('the Settings mobilizer', () => {
 
   it('hides the section rows in the cleanup that re-runs on every change', () => {
     assert.match(clean, /hideSettingsSectionRows\(aside, HIDDEN_SETTINGS_SECTIONS\)/)
+  })
+
+  // Rows are matched by their visible label, so a renamed section shows its
+  // desktop page on phones (core 2.96.0 titled MCP "Connectors"). Hold each
+  // label, and the id search results carry, against the installed core.
+  it('names each hidden section by the title and id the installed core gives it', () => {
+    const modal = readFileSync(new URL('../../node_modules/@zennotes/app-core/dist/components/SettingsModal.js', import.meta.url), 'utf8')
+    const sections = source.slice(source.indexOf('const HIDDEN_SETTINGS_SECTIONS'), source.indexOf('function hiddenSubTabTitles('))
+    const labels = [...(sections.match(/new Set\(\[([^\]]*)\]\)/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
+    assert.deepEqual(labels.sort(), ['CLI', 'Connectors', 'Keymap'])
+    const ids = Object.fromEntries([...(sections.match(/SETTINGS_SECTION_IDS[^{]*\{([^}]*)\}/)?.[1] ?? '').matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]))
+    for (const label of labels) {
+      assert.ok(modal.includes(`title: "${label}"`), `core still titles a section ${label}`)
+      assert.ok(ids[label], `${label} has a search-result id`)
+      assert.ok(modal.includes(`id: "${ids[label]}"`), `core still has a section with id ${ids[label]}`)
+    }
   })
 })
 

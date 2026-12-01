@@ -1526,6 +1526,10 @@ const DESKTOP_ONLY_COMMAND_TITLES = [
   // Android). Named for the same reason as the two above.
   'Add Cover from Unsplash',
   'Set Unsplash Access Key',
+  // 2.96.0's Connectors page (agent skills and the MCP installers) writes into
+  // this machine's agent folders, and core shows its command to a desktop
+  // runtime only. Named for the same reason as the rows above.
+  'Open Connectors Settings',
   // PDF Embeds picks between a compact card and an inline viewer, and Android's
   // WebView has no PDF viewer to pick, on a phone or a tablet.
   'PDF Embeds: Inline Viewer',
@@ -1868,17 +1872,21 @@ function useDrawerAutoClose(): void {
 // paged flow (section list → detail with a back button). The dialog is a CSS
 // grid of <aside> (nav) + content; mobile.css shows one pane at a time based
 // on data-zn-view, and this hook drives the attribute + injects the back
-// button. Desktop-only sections (MCP, CLI) are hidden by label.
+// button. Desktop-only sections (Connectors, CLI) are hidden by label.
 // ---------------------------------------------------------------------------
 
-// MCP/CLI are desktop-only integrations; Keymap records hardware keyboard
+// Connectors/CLI are desktop-only integrations; Keymap records hardware keyboard
 // shortcuts, which has no meaning on a soft keyboard (iPad keeps it — hardware
 // keyboards are common there and the desktop settings layout applies ≥768px).
-const HIDDEN_SETTINGS_SECTIONS = new Set(['MCP', 'CLI', 'Keymap'])
+// Connectors was titled MCP until core 2.96.0 (agent skills joined the MCP
+// server there); its id is still `mcp`. Rows are matched by their visible
+// label, so the rename showed the desktop page on phones until it was named
+// here (settings-sections.test.ts holds these labels against core's).
+const HIDDEN_SETTINGS_SECTIONS = new Set(['Connectors', 'CLI', 'Keymap'])
 
 /** The same sections by the id app-core puts on each Settings search result
  *  (`data-settings-result-category`, core 2.69). */
-const SETTINGS_SECTION_IDS: Record<string, string> = { MCP: 'mcp', CLI: 'cli', Keymap: 'keymaps' }
+const SETTINGS_SECTION_IDS: Record<string, string> = { Connectors: 'mcp', CLI: 'cli', Keymap: 'keymaps' }
 
 /** Sub-tabs that are desktop features: 'Search' (ripgrep/fzf binaries don't
  *  exist on iOS), 'Quick capture' (its only content is the system-wide

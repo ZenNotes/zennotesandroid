@@ -37,6 +37,45 @@ test('nothing hides the Cloud footer row, so Cancel shows while a sign-in is con
   })
 })
 
+test('a view header filter stays above the Cloud footer in landscape with the keyboard up', () => {
+  // The viewport is about 122 px there and the footer keeps 44 px of it, so the
+  // 170 px Tasks header ran under the footer and covered the field's right end.
+  // While the header holds the focus, only its title, count and field stay.
+  const header = ".zn-mobile.zn-phone.zn-kb-open .zn-app-shell div[class*='border-b'][class*='py-3']:has(> h1):focus-within"
+  const hidden = new Map<string, string>()
+  css.walkRules((rule) => {
+    for (const raw of rule.selectors) {
+      const selector = raw.replace(/\s+/g, ' ').trim()
+      if (!selector.startsWith(header)) continue
+      const media = rule.parent?.type === 'atrule' ? (rule.parent as postcss.AtRule).params : ''
+      rule.walkDecls('display', (decl) => { hidden.set(selector.slice(header.length).trim(), `${decl.value} @ ${media}`) })
+    }
+  })
+  for (const part of ["> div[class*='ml-2']", '> .ml-auto > button']) {
+    assert.equal(hidden.get(part), 'none @ (max-height: 500px) and (orientation: landscape)', part)
+  }
+  // Never the field, nor the title and count it leaves in the row.
+  for (const part of ['> .ml-auto', '> .ml-auto > input', '> h1', '> span']) assert.equal(hidden.get(part), undefined, part)
+  // And Chrome may not scroll #root to the caret there (it lifted the field 47 px),
+  // nor may the rows under the header paint into the footer's band.
+  const clips = new Map<string, string>()
+  css.walkRules((rule) => {
+    const selector = rule.selector.replace(/\s+/g, ' ').trim()
+    const media = rule.parent?.type === 'atrule' ? (rule.parent as postcss.AtRule).params : ''
+    rule.walkDecls('overflow', (decl) => { clips.set(selector, `${decl.value} @ ${media}`) })
+  })
+  const focused = ":has(div[class*='border-b'][class*='py-3']:focus-within > h1)"
+  for (const box of [`#root:has(.zn-app-shell div[class*='border-b'][class*='py-3']:focus-within > h1)`, `.zn-app-shell [data-pane-id]${focused}`]) {
+    assert.equal(clips.get(`.zn-mobile.zn-phone.zn-kb-open ${box}`), 'clip @ (max-height: 500px) and (orientation: landscape)', box)
+  }
+  // Core still builds the Tasks header this way: a switcher div with ml-2 and the
+  // field and its buttons in an ml-auto group.
+  const tasksView = readFileSync(new URL('../../node_modules/@zennotes/app-core/dist/components/TasksView.js', import.meta.url), 'utf8')
+  assert.match(tasksView, /"data-tasks-header": true/)
+  assert.match(tasksView, /className: "ml-2 flex shrink-0 items-center/)
+  assert.match(tasksView, /className: "ml-auto flex max-w-full items-center gap-2"/)
+})
+
 test('the Cloud footer takes no tap while the keyboard is up, where the toolbar draws', () => {
   assert.equal(declaration('.zn-mobile.zn-phone.zn-kb-open [data-cloud-sync-action]', 'pointer-events'), 'none')
 })

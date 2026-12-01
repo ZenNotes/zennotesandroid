@@ -67,6 +67,7 @@ import { getPinnedNotes, loadPins } from './pins'
 import { holdLanding, installReadOpenGuard, openToRead } from './read-open'
 import { LANDING_HOLD_CAP_MS } from './landing-hold'
 import { installPaletteHiddenRowGuard } from './palette-hidden-rows'
+import { pullMayStart, scrollChainOf } from './pull-down'
 import { hideSettingsSearchResults, hideSettingsSectionRows, syncNoMatchesState } from './settings-sections'
 import { placeVaultSettingsIsland, vaultSettingsAccessForLayout } from './vault-settings-access'
 import { getLayoutMode, isPhoneViewport, setLayoutMode, type LayoutMode } from '../viewport'
@@ -1321,7 +1322,10 @@ function useNoteSwipeGestures(): void {
  * crossing buzzes once. Text selection and second fingers abandon it. Note
  * surface and pages (gestureSurfaceAt, #75), including their note rows: a
  * pull is vertical, so it never competes with a row's horizontal swipe. The
- * drawer keeps its own pull-to-refresh.
+ * drawer keeps its own pull-to-refresh. A pull inside a board column (Tasks
+ * Kanban, database Board) or any scroller nested in the page is that
+ * scroller's, never the palette's, even once it reaches its top
+ * (pull-down.ts).
  */
 function usePullDownAction(): void {
   useEffect(() => {
@@ -1370,6 +1374,8 @@ function usePullDownAction(): void {
       const target = e.target as HTMLElement | null
       if (!gestureSurfaceAt(target)) return
       if (scrollTopOf(target) > 0) return
+      // Not inside a board column or another scroller of its own (pull-down.ts).
+      if (!pullMayStart(scrollChainOf(target))) return
       start = { x: t.clientX, y: t.clientY }
     }
 

@@ -21,8 +21,9 @@ updates:
       # the pin's versions too; majors are never a drive-by.
       - dependency-name: "@codemirror/*"
         update-types: ["version-update:semver-major"]
-      # katex is 0.x: a "minor" bump (0.16 -> 0.18) leaves the ^0.16 range the
-      # pinned app-core declares, so only patches may move on their own.
+      # katex is 0.x: a "minor" bump (0.19 -> 0.20) leaves the ^0.19 range the
+      # pinned app-core declares, so only patches may move on their own. The
+      # overrides entry ("katex": "$katex") holds every copy to this one.
       - dependency-name: katex
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: mermaid

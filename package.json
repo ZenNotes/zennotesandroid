@@ -53,7 +53,7 @@
     "gray-matter": "^4.0.3",
     "highlight.js": "^11.10.0",
     "jsxgraph": "^1.14.3",
-    "katex": "^0.16.15",
+    "katex": "^0.19.1",
     "mermaid": "^11.17.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -98,6 +98,7 @@
     "@excalidraw/mermaid-to-excalidraw": {
       "@mermaid-js/parser": "1.2.1",
       "nanoid": "5.1.16"
-    }
+    },
+    "katex": "$katex"
   }
 }

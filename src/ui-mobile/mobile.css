@@ -2587,6 +2587,47 @@
   .zn-mobile.zn-phone.zn-kb-open .cm-scroller {
     padding-bottom: 2.5rem !important;
   }
+
+  /* A view header's filter field (Tasks, and the other headers built the same
+     way) with the keyboard up: the viewport is about 122 CSS px tall and the
+     Cloud footer, in the flow below the pane, keeps the bottom 44 px of it.
+     The 170 px Tasks header could not fit in the 78 px left, so the filter
+     field ran past the pane and was drawn under the footer, its right end
+     covered (2.96.0 candidate walk). While such a field holds the focus, the
+     header keeps its title, count and the field (87 px), and the view
+     switcher and the buttons beside the field wait for the keyboard to go.
+     The footer stays: nothing hides it (mobile-layout.test.ts). The rows
+     below the header (saved filters, Order) cannot shrink, so the app still
+     runs past #root's 122 px, and Chrome scrolled #root (overflow hidden) by
+     47 px to show the caret as the query was retyped, lifting the field under
+     the status bar and the footer over the saved filters. In this state #root
+     clips instead: a clipped box is not a scroll container, so nothing can
+     scroll it, and everything returns once the keyboard drops. */
+  .zn-mobile.zn-phone.zn-kb-open
+    #root:has(.zn-app-shell div[class*='border-b'][class*='py-3']:focus-within > h1) {
+    overflow: clip;
+  }
+
+  /* Those rows also painted past the pane into the footer's band, so the
+     saved filter chips shared a line with "ZenNotes Cloud · Connect". The
+     pane clips at its own edge while the field is being typed in. */
+  .zn-mobile.zn-phone.zn-kb-open
+    .zn-app-shell
+    [data-pane-id]:has(div[class*='border-b'][class*='py-3']:focus-within > h1) {
+    overflow: clip;
+  }
+
+  .zn-mobile.zn-phone.zn-kb-open
+    .zn-app-shell
+    div[class*='border-b'][class*='py-3']:has(> h1):focus-within
+    > div[class*='ml-2'],
+  .zn-mobile.zn-phone.zn-kb-open
+    .zn-app-shell
+    div[class*='border-b'][class*='py-3']:has(> h1):focus-within
+    > .ml-auto
+    > button {
+    display: none;
+  }
 }
 
 /* Tablets don't resize the WebView for the keyboard (see wireKeyboard) —

@@ -81,8 +81,25 @@ jobs:
           npm ci
           npm run sync
 
+      # The emulator runner installs the latest emulator on every run, and
+      # 37.3 refuses software CPU emulation ("-accel off is not supported"),
+      # which is what this job fell back to with no access to /dev/kvm: every
+      # run since 2026-11-29 timed out waiting for a boot that never began.
+      # GitHub's Linux runners have KVM for public repositories once the
+      # runner user may open it (the action's documented step).
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
       - name: Launch app and run instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
+        # If a runner ever lacks KVM, let the emulator fall back to software
+        # emulation as it did before 37.3 instead of refusing to start.
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           arch: x86_64

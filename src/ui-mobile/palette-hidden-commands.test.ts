@@ -31,6 +31,12 @@ describe('the palette in the phone layout', () => {
     }
   })
 
+  it('hides the desktop-only Connectors command at every width, under the title core gives it', () => {
+    const title = 'Open Connectors Settings'
+    assert.ok(everyWidthList.includes(`'${title}'`), `${title} is on the every-width list`)
+    assert.ok(commands.includes(`'${title}'`) || commands.includes(`"${title}"`), `core still titles a command ${title}`)
+  })
+
   it('sweeps command rows only, so a note title never hides in another palette', () => {
     assert.match(shell, /querySelectorAll<HTMLElement>\('button\[data-cmd-idx\]'\)/)
   })

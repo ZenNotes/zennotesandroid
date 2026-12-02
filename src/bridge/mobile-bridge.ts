@@ -55,6 +55,7 @@ import {
   resolveExternalVault
 } from './folder-picker'
 import type { BackgroundSyncHost } from './background-sync'
+import { keepAwakeDuringLongCloudWork, whileKeepingAwake } from './keep-awake'
 import { openAssetExternally } from './open-asset'
 import { androidHost, loadNativeAppVersion } from './host'
 import { isPhoneViewport } from '../viewport'
@@ -551,5 +552,5 @@ export function installMobileHost(): void {
 }
 
 export function installMobileBridge(): void {
-  installZenBridge(createPortableBridge(mobileHost))
+  installZenBridge(keepAwakeDuringLongCloudWork(createPortableBridge(mobileHost), whileKeepingAwake))
 }

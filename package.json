@@ -74,18 +74,18 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.2",
-    "@types/node": "^22.20.5",
+    "@capacitor/cli": "^8.6.3",
+    "@types/node": "^22.20.7",
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^6.3.0",
-    "autoprefixer": "^10.7.0",
+    "autoprefixer": "^10.7.1",
     "esbuild": "^0.28.2",
     "harper.js": "^3.2.0",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   },
   "overrides": {
     "xcode": {

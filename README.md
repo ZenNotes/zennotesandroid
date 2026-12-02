@@ -237,14 +237,19 @@ and stage `package.json`, `package-lock.json`, `vendor/zennotes` and
 the previous validated set reachable in git for rollback. A package update must
 not require private core imports.
 
-Most core changes arrive for free, rebuilt and in. Four areas need mirroring by
-hand. Diff the desktop repo between the old and new `sourceCommit` in
+Most core changes arrive for free, rebuilt and in. Vault behavior is one of
+them: the shell opens its vaults through `@zennotes/portable-vault`, so a change
+to how notes are written, moved, trashed or restored comes with the package
+(2.96.0's restore-to-origin did). Four areas need checking by hand. Diff the
+desktop repo between the old and new `sourceCommit` in
 `vendor/zennotes/manifest.json` and check each:
 
 - New `@zennotes/bridge-contract` methods: `src/bridge/mobile-bridge.ts` must
   implement them, and `npm run typecheck` fails until it does.
-- Desktop `apps/desktop/src/main/vault.ts` semantics: this shell keeps its own
-  copy in `src/bridge/vault-fs.ts` and `vault-core.ts`.
+- Labels the shell matches by visible text: Settings sections in
+  `HIDDEN_SETTINGS_SECTIONS` (`src/ui-mobile/MobileShell.tsx`) and the rows in
+  `settings-sections.ts`. A renamed one comes back on phones (2.96.0 renamed
+  MCP to Connectors); `settings-sections.test.ts` holds them against core.
 - New core actions the phone must expose: it has no desktop sidebar or context
   menus, so a new `requestXxx` export in `@zennotes/app-core/browse` or `notes`
   needs a row in `src/ui-mobile/MobileDrawer.tsx` or `note-actions.tsx`.

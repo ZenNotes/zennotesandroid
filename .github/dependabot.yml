@@ -32,6 +32,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: zustand
         update-types: ["version-update:semver-major"]
+      # app-core declares @xyflow/react ^12 (the Workflows canvas); a 13 here
+      # would sit beside core's own 12 instead of replacing it.
+      - dependency-name: "@xyflow/react"
+        update-types: ["version-update:semver-major"]
       # Toolchain majors come with config migrations (TS 7 drops baseUrl,
       # Tailwind 4 replaces its config, Vite 8) — upgraded deliberately.
       - dependency-name: typescript

@@ -45,7 +45,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(KeepAwakePlugin.class);
         super.onCreate(savedInstanceState);
         // Cold-start share: the launch intent IS the share. Stash it now; the
-        // WebView drains the inbox after the vault opens (importPendingShares).
+        // WebView drains the inbox once the workspace is up and asks where
+        // each share goes (offerPendingShares, ui-mobile/share-chooser.tsx).
         ShareInboxPlugin.stashFromIntent(this, getIntent());
         // Widget taps are zennotes:// view intents; the WebView consumes the
         // newest at boot (WidgetBridgePlugin.consumeLaunchLink). On a recreate

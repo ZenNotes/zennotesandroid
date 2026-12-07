@@ -37,6 +37,7 @@ import { setLeftEdgeClaimed } from '../bridge/edge-swipe'
 import { goHome } from './nav'
 import { installNoteRowGestures, NOTE_ROW_SELECTOR } from './note-row-gestures'
 import { NoteActionSheet } from './note-actions'
+import { ShareChooserSheet } from './share-chooser'
 import { installEditorKeyboardScroll } from './editor-keyboard-scroll'
 import { installFieldKeyboardReveal } from './field-keyboard-reveal'
 import { installEditorNativeTyping } from './editor-native-typing'
@@ -3424,6 +3425,7 @@ function MobileShellRoot(): React.JSX.Element {
       {sheet === 'vaults' && <VaultsSheet onClose={closeMobileSheet} />}
       <MobileEditorToolbar />
       <KanbanMoveSheet />
+      <ShareChooserSheet />
     </>
   )
 }

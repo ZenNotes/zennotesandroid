@@ -86,7 +86,10 @@ describe('boot', () => {
 
   it('bounds every native answer it can do without before the app renders', () => {
     assert.match(main, /await waitAtBoot\('Cloud sign-in links', configureMobileCloudAuth\(appVersion\)\)/)
-    assert.match(main, /await waitAtBoot\('shared captures', importPendingShares\(\)/)
+    // Shared captures no longer hold boot: the share chooser drains them once
+    // the workspace is up (#171).
+    assert.doesNotMatch(main, /importPendingShares/)
+    assert.match(main, /void offerPendingShares\(\)/)
     assert.match(host, /await waitAtBoot\('the app version', CapApp\.getInfo\(\)\)/)
     assert.match(host, /if \(info\.inTime && info\.value\.version\) appVersion = info\.value\.version/)
   })

@@ -17,7 +17,6 @@ import {
   installMobileHost,
   loadNativeAppVersion,
   bootVault,
-  importPendingShares,
   mobileBackgroundSyncHost
 } from './bridge/mobile-bridge'
 import { installBackgroundSync } from './bridge/background-sync'
@@ -26,6 +25,7 @@ import { configureMobileCloudAuth } from '@zennotes/portable-vault/cloud-auth'
 import { maybeRunFirstRunOnboarding } from './ui-mobile/Onboarding'
 import { installWidgetPublisher } from './bridge/widgets'
 import { installDeepLinks } from './ui-mobile/deep-links'
+import { offerPendingShares } from './ui-mobile/share-chooser'
 import { mountMobileShell } from './ui-mobile/MobileShell'
 import { installHomeGuard } from './ui-mobile/nav'
 import { refreshVault } from './ui-mobile/refresh'
@@ -83,7 +83,7 @@ function wireForegroundRescan(): void {
   void CapApp.addListener('appStateChange', ({ isActive }) => {
     if (!isActive) return
     // Shared with the drawer's pull-to-refresh (refresh.ts): pull down
-    // anything iCloud evicted/changed while backgrounded, land shared
+    // anything iCloud evicted/changed while backgrounded, offer shared
     // captures, then rescan so the UI catches up.
     void refreshVault()
   }).catch(() => {})
@@ -114,7 +114,6 @@ async function boot(): Promise<void> {
   // notes land in the tier the user actually picked (iCloud vs. on-device).
   await maybeRunFirstRunOnboarding()
   await bootVault()
-  await waitAtBoot('shared captures', importPendingShares().catch(() => 0))
 
   const root = document.getElementById('root')
   if (!root) throw new Error('Renderer root element #root was not found')
@@ -125,6 +124,9 @@ async function boot(): Promise<void> {
   // open the app with (both wait for the workspace themselves).
   installWidgetPublisher()
   installDeepLinks()
+  // Shares from other apps: the sheet asks where each goes once the
+  // workspace is up (#171).
+  void offerPendingShares().catch(() => {})
 }
 
 void boot().catch((err) => {

@@ -20,7 +20,8 @@ import org.json.JSONObject;
  * contract, so src/bridge/mobile-bridge.ts runs unchanged). iOS fills the
  * inbox from a Share Extension via an App Group; here MainActivity receives
  * ACTION_SEND text shares directly and stashes them in SharedPreferences
- * until the WebView drains them into quick notes.
+ * until the WebView drains them and asks where each goes: a new note, today's
+ * daily note or an existing note (ui-mobile/share-chooser.tsx, #171).
  */
 @CapacitorPlugin(name = "ShareInbox")
 public class ShareInboxPlugin extends Plugin {

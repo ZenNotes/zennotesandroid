@@ -1,13 +1,15 @@
 /**
  * The vault refresh sequence, shared between the app-foreground listener
  * (main.tsx) and the drawer's pull-to-refresh. Order matters: pull down
- * anything iCloud evicted/changed, land shared captures, then rescan so the
- * UI catches up, then let cloud sync run.
+ * anything iCloud evicted/changed, offer shared captures (the share chooser
+ * asks where each goes), then rescan so the UI catches up, then let cloud
+ * sync run.
  */
 import { requestCloudAutoSync } from '@zennotes/app-core/main'
-import { activeVault, importPendingShares } from '../bridge/mobile-bridge'
+import { activeVault } from '../bridge/mobile-bridge'
 import { ensureDownloaded } from '../bridge/icloud'
 import { noteVaultRefreshed } from './drawer-root-notice'
+import { offerPendingShares } from './share-chooser'
 
 export async function refreshVault(): Promise<void> {
   try {
@@ -16,7 +18,9 @@ export async function refreshVault(): Promise<void> {
   } catch {
     // no vault open yet
   }
-  await importPendingShares().catch(() => 0)
+  // Not awaited: it waits for the workspace, and the sheet's choices write
+  // through app-core or rescan on their own.
+  void offerPendingShares().catch(() => {})
   try {
     await activeVault().rescan()
   } catch {

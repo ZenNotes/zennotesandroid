@@ -55,6 +55,7 @@ import {
   resolveExternalVault
 } from './folder-picker'
 import type { BackgroundSyncHost } from './background-sync'
+import { onShareClipRequested } from './share-clips'
 import { keepAwakeDuringLongCloudWork, whileKeepingAwake } from './keep-awake'
 import { openAssetExternally } from './open-asset'
 import { androidHost, loadNativeAppVersion } from './host'
@@ -420,9 +421,9 @@ export async function isFirstRun(): Promise<boolean> {
 }
 
 // --------------------------------------------------------------------
-// Share Extension inbox — captures written by the native extension into the
-// App Group (ShareInboxPlugin.swift) become quick notes here, on launch and
-// on every foreground.
+// Share inbox: MainActivity stashes ACTION_SEND text (ShareInboxPlugin.java)
+// and the share chooser (ui-mobile/share-chooser.tsx) drains it once the
+// workspace is up, asking where each capture goes (#171).
 // --------------------------------------------------------------------
 
 interface ShareCapture {
@@ -451,23 +452,24 @@ function shareCaptureTitle(body: string): string | undefined {
   return title || undefined
 }
 
-export async function importPendingShares(): Promise<number> {
-  if (!openedLocalVault()) return 0
+/** Take the pending shares out of the native inbox. Empty while a remote
+ *  workspace is open: they stay stashed until a vault on this device is. */
+export async function drainPendingShares(): Promise<string[]> {
+  if (!openedLocalVault()) return []
   let captures: ShareCapture[] = []
   try {
     captures = (await ShareInbox.drain()).captures ?? []
   } catch {
-    return 0 // plugin unavailable (e.g. browser dev)
+    return [] // plugin unavailable (e.g. browser dev)
   }
-  let imported = 0
-  for (const capture of captures) {
-    const body = (capture.body ?? '').trim()
-    if (!body) continue
-    const meta = await activeVault().createNote('quick', shareCaptureTitle(body))
-    await activeVault().writeNote(meta.path, `${body}\n`)
-    imported++
-  }
-  return imported
+  return captures.map((capture) => (capture.body ?? '').trim()).filter((body) => body.length > 0)
+}
+
+/** A share as its own note in Quick Notes, as every share was before #171. */
+export async function saveShareAsQuickNote(body: string): Promise<string> {
+  const meta = await activeVault().createNote('quick', shareCaptureTitle(body))
+  await activeVault().writeNote(meta.path, `${body}\n`)
+  return meta.path
 }
 
 // --------------------------------------------------------------------
@@ -552,5 +554,9 @@ export function installMobileHost(): void {
 }
 
 export function installMobileBridge(): void {
-  installZenBridge(keepAwakeDuringLongCloudWork(createPortableBridge(mobileHost), whileKeepingAwake))
+  installZenBridge({
+    ...keepAwakeDuringLongCloudWork(createPortableBridge(mobileHost), whileKeepingAwake),
+    // Shares sent to today's daily note or an existing note (#171).
+    onClipRequested: onShareClipRequested
+  })
 }

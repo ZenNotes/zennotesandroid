@@ -31,7 +31,7 @@ import { openToRead } from './read-open'
 import { openDrawerRowToRead } from './drawer-open'
 import { SwipeRow } from './SwipeRow'
 import { drawerFileRows, fileExtensionLabel, type DrawerFileRow } from './browse-files'
-import { hiddenDrawerFolders } from './drawer-folders'
+import { dateRowLabels, hiddenDrawerFolders, type DateRowLabels } from './drawer-folders'
 import { SheetHandle } from './SheetHandle'
 import { getStoragePref } from '../bridge/icloud'
 import {
@@ -760,6 +760,7 @@ export function MobileDrawer(): React.JSX.Element | null {
   const { daily: dailyDir, weekly: weeklyDir, monthly: monthlyDir } = browse.dateDirectories
   const noteSortOrder = browse.noteSortOrder
   const hiddenFolders = useMemo(() => hiddenDrawerFolders(browse), [browse])
+  const dateLabels = useMemo(() => dateRowLabels(browse), [browse])
   const [path, setPath] = useState('')
 
   // On each open, jump to the folder a breadcrumb tap requested ('' for a
@@ -817,6 +818,7 @@ export function MobileDrawer(): React.JSX.Element | null {
       dailyDir={dailyDir}
       weeklyDir={weeklyDir}
       monthlyDir={monthlyDir}
+      dateLabels={dateLabels}
       path={path}
       setPath={setPath}
       childFolders={childFolders}
@@ -947,6 +949,7 @@ function MobileDrawerBody(props: {
   dailyDir: string | null
   weeklyDir: string | null
   monthlyDir: string | null
+  dateLabels: DateRowLabels
   path: string
   setPath: (p: string) => void
   childFolders: Array<[string, string]>
@@ -966,6 +969,7 @@ function MobileDrawerBody(props: {
     dailyDir,
     weeklyDir,
     monthlyDir,
+    dateLabels,
     path,
     setPath,
     childFolders,
@@ -1177,21 +1181,21 @@ function MobileDrawerBody(props: {
               {dailyDir && (
                 <button type="button" onClick={() => setPath(dailyDir)}>
                   <Icon d={D.calendar} />
-                  <span className="zn-truncate">Daily Notes</span>
+                  <span className="zn-truncate">{dateLabels.daily}</span>
                   <span className="zn-mobile-drawer-chevron">›</span>
                 </button>
               )}
               {weeklyDir && (
                 <button type="button" onClick={() => setPath(weeklyDir)}>
                   <Icon d={D.calendar} />
-                  <span className="zn-truncate">Weekly Notes</span>
+                  <span className="zn-truncate">{dateLabels.weekly}</span>
                   <span className="zn-mobile-drawer-chevron">›</span>
                 </button>
               )}
               {monthlyDir && (
                 <button type="button" onClick={() => setPath(monthlyDir)}>
                   <Icon d={D.calendar} />
-                  <span className="zn-truncate">Monthly Notes</span>
+                  <span className="zn-truncate">{dateLabels.monthly}</span>
                   <span className="zn-mobile-drawer-chevron">›</span>
                 </button>
               )}

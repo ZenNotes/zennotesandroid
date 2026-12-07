@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { hiddenDrawerFolders, type DrawerFolderSource } from './drawer-folders.ts'
+import { dateRowLabels, hiddenDrawerFolders, type DrawerFolderSource } from './drawer-folders.ts'
 
 const dates = { daily: 'Daily Notes', weekly: 'Weekly Notes', monthly: 'Monthly Notes' }
 const off = { daily: null, weekly: null, monthly: null }
@@ -82,4 +82,21 @@ test('a folder whose name merely starts like a periodic folder is not part of it
     dateDirectories: { ...off, daily: 'Journal/Daily' }
   }
   assert.deepEqual(hidden(source), ['Journal/Daily'])
+})
+
+test('the date rows are named after the folder they open (ZenNotes/zennotes#1159)', () => {
+  assert.deepEqual(dateRowLabels({ dateDirectories: { daily: 'Journal', weekly: 'Reviews/Weekly', monthly: null } }), {
+    daily: 'Journal',
+    weekly: 'Weekly',
+    monthly: 'Monthly Notes'
+  })
+})
+
+test('a dated directory keeps the generic name until the core names it', () => {
+  const dated = { daily: "'Journal'/yyyy", weekly: null, monthly: null }
+  assert.equal(dateRowLabels({ dateDirectories: dated }).daily, 'Daily Notes')
+  assert.equal(
+    dateRowLabels({ dateDirectories: dated, dateDirectoryLabels: { daily: 'Journal', weekly: null, monthly: null } }).daily,
+    'Journal'
+  )
 })

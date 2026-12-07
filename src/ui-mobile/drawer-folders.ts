@@ -59,3 +59,38 @@ export function hiddenDrawerFolders(browse: DrawerFolderSource): ReadonlySet<str
   for (const dir of spine) if (!kept.has(dir)) hidden.add(dir)
   return hidden
 }
+
+export type DateRowLabels = { readonly daily: string; readonly weekly: string; readonly monthly: string }
+
+export interface DrawerDateRowSource {
+  readonly dateDirectories: DrawerFolderSource['dateDirectories']
+  /** The desktop sidebar's name for each directory, from core 2.98.0 on. */
+  readonly dateDirectoryLabels?: {
+    readonly daily: string | null
+    readonly weekly: string | null
+    readonly monthly: string | null
+  }
+}
+
+const GENERIC: DateRowLabels = { daily: 'Daily Notes', weekly: 'Weekly Notes', monthly: 'Monthly Notes' }
+
+/**
+ * The names of the Daily, Weekly and Monthly rows: the folder they open, as
+ * the desktop sidebar names it. Those folders leave the Notes list (above),
+ * so a vault that keeps daily notes in `Journal` never showed `Journal`
+ * anywhere on the phone, only "Daily Notes", and it looked as if the folder
+ * had not synced (ZenNotes/zennotes#1159). Core 2.98.0 hands over the desktop
+ * names (`dateNoteDirectoryDisplayLabel`); before it, a plain directory is
+ * named by its last segment, and a dated one (`'Journal'/yyyy`, which needs
+ * the core's date-pattern rules) keeps the generic name rather than a guess.
+ */
+export function dateRowLabels(browse: DrawerDateRowSource): DateRowLabels {
+  const label = (kind: keyof DateRowLabels): string => {
+    const fromCore = browse.dateDirectoryLabels?.[kind]
+    if (fromCore) return fromCore
+    const directory = browse.dateDirectories[kind]
+    if (!directory || /'|yy|ww/.test(directory)) return GENERIC[kind]
+    return directory.split('/').filter(Boolean).pop() ?? GENERIC[kind]
+  }
+  return { daily: label('daily'), weekly: label('weekly'), monthly: label('monthly') }
+}

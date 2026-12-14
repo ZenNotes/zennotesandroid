@@ -1,12 +1,12 @@
 {
   "name": "@zennotes/app-core",
-  "version": "2.98.0-core.h83757fb1b5f31d3b",
-  "file": "zennotes-app-core-2.98.0-core.h83757fb1b5f31d3b.tgz",
-  "sha256": "1f8889de9548ffe8224a578d6d9af640d6142a228c15e080ca6856b3c09037ad",
-  "integrity": "sha512-EMoVmneNaoVVgKlAanKSyW/VwcrAZ4h52yEw0FPovvLXwQzCF6Yb3bXG6DR7Vwz3kmGKv0dCksw1ouL6iKzMkg==",
-  "sourceCommit": "b86166f3195c67aee094c2ca83df37ae4d7f5f60",
+  "version": "2.99.0-core.hef116ef949d88d7f",
+  "file": "zennotes-app-core-2.99.0-core.hef116ef949d88d7f.tgz",
+  "sha256": "4858a13b1bfe2f4a017610636ac6c6948bbf88fd8489085cb12e3dfbc7f1407c",
+  "integrity": "sha512-pEeOSRNmvETV+bBbd39AHTuMMlvBLYzyxj+uSJD0EUk/pjybdmVjLXXKUARh1s2Aj1Vp5G+B9kCos3g3IlnmKQ==",
+  "sourceCommit": "947c66dd8f1007b05fa3cddfe030e768b93ca018",
   "workingTreeDirty": false,
-  "sourceLockSha256": "1a7ab76077d571b28aa8aad5dfc1fcdbef4f9a28d95491be1a2093cfddb43ac3",
+  "sourceLockSha256": "00bdc8e9aaec2d231afd1fa5282d8d59fed8c99f4a4d6ee640fb28faedc382ed",
   "toolchain": {
     "node": "v22.23.5",
     "typescript": "5.9.3",
@@ -15,29 +15,29 @@
   "dependencies": [
     {
       "name": "@zennotes/bridge-contract",
-      "version": "2.98.0-boundaries.he8468d5ef8aa02ca",
-      "file": "zennotes-bridge-contract-2.98.0-boundaries.he8468d5ef8aa02ca.tgz",
-      "sha256": "0df72965318e24ac183c638b52f39eba446d5c7a34cc74ccabf65be3bbcb5411",
-      "integrity": "sha512-mDQeSMF2PHo0jZJZPuv9MBA6jIMiS4tyfFclPgvH3O5qixa6MJdqCbxuiuYMZXHO/M242AISbb5kmI6XlDPWUA==",
-      "sourceCommit": "b86166f3195c67aee094c2ca83df37ae4d7f5f60",
+      "version": "2.99.0-boundaries.h95c74bddce10e595",
+      "file": "zennotes-bridge-contract-2.99.0-boundaries.h95c74bddce10e595.tgz",
+      "sha256": "b2dc015700a4bea3b487b978e38c9caf2a845ef114f7a36bb39bffa28bf8deee",
+      "integrity": "sha512-vGMSw1t/0UHbY7kxHJmoKZFAQcXAdUgNwi8T4o87Yiv1pA79sJYPnPB1aoDVV8VdnPPMFH0p9vhp+GQiiV3suQ==",
+      "sourceCommit": "947c66dd8f1007b05fa3cddfe030e768b93ca018",
       "workingTreeDirty": false
     },
     {
       "name": "@zennotes/shared-domain",
-      "version": "2.98.0-boundaries.he8468d5ef8aa02ca",
-      "file": "zennotes-shared-domain-2.98.0-boundaries.he8468d5ef8aa02ca.tgz",
-      "sha256": "3175e7d7e8436b0b4e309a1f442aebb28dab0ec4f8b79f1d1999dc1dc29a186a",
-      "integrity": "sha512-AhYYaq6dEVpMWyCwUBDOW/nmvFkXPevkPJ1mmdb7zLClVDyr5RjzCnxRBFprueDfHZgZp0fMzG92JCTtcWgJ9A==",
-      "sourceCommit": "b86166f3195c67aee094c2ca83df37ae4d7f5f60",
+      "version": "2.99.0-boundaries.h95c74bddce10e595",
+      "file": "zennotes-shared-domain-2.99.0-boundaries.h95c74bddce10e595.tgz",
+      "sha256": "49619c4d762276252717d96c1d031bfc8bdb0ed9251018fe4d6047e5ce41138b",
+      "integrity": "sha512-aixt/8lO6XaRrjG3LDg9G9s2Tmr0f8yy/h1iyRBm4yjGVAI4U1fC9qL0cxUm2zEyP+9I07EhE8EWF05t7amV+w==",
+      "sourceCommit": "947c66dd8f1007b05fa3cddfe030e768b93ca018",
       "workingTreeDirty": false
     },
     {
       "name": "@zennotes/portable-vault",
-      "version": "2.98.0-boundaries.he8468d5ef8aa02ca",
-      "file": "zennotes-portable-vault-2.98.0-boundaries.he8468d5ef8aa02ca.tgz",
-      "sha256": "c376d17db0e5e5941fee6540e722eeaaab01a821804b40061b9831c9b114d523",
-      "integrity": "sha512-D0mD3UUkYs4DF+NnmYzpmvLPnca6TQQMCI7u4/MRRjYHXEdoa8KOBuqY4dSzaKNa80LTwRAyni0Mfn02OQZkrA==",
-      "sourceCommit": "b86166f3195c67aee094c2ca83df37ae4d7f5f60",
+      "version": "2.99.0-boundaries.h95c74bddce10e595",
+      "file": "zennotes-portable-vault-2.99.0-boundaries.h95c74bddce10e595.tgz",
+      "sha256": "0bcb28592c33a56d41377e9bb41a6c8ddfc0f062d21ca88b02a1a465f08a9595",
+      "integrity": "sha512-s/VbxsJvgY9aOdHjTTFRwVam22KWakZ5YQHsb67F6mD9gf0l9SQFUaBcrZ+Qsibvetk2nbelv5kJPXMGexD+TA==",
+      "sourceCommit": "947c66dd8f1007b05fa3cddfe030e768b93ca018",
       "workingTreeDirty": false
     }
   ]

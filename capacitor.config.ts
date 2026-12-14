@@ -21,8 +21,16 @@ const config: CapacitorConfig = {
       backgroundColor: '#1d2021',
       overlaysWebView: false
     },
+    SystemBars: {
+      // Capacitor 9 moved the default to 'native'. MainActivity's keyboard
+      // inset fix (neutralizeDoubleKeyboardInset) is written against the
+      // 'css' handling, so the app keeps it by name.
+      insetsHandling: 'css'
+    },
     SplashScreen: {
       launchAutoHide: true,
+      // Capacitor 9 dropped the default fade to 0; keep the 200 ms the app shipped with.
+      launchFadeOutDuration: 200,
       // MainActivity owns the compat launch splash, before the theme changes.
       launchShowDuration: 0,
       backgroundColor: '#1d2021'

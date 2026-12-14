@@ -13,8 +13,8 @@ and `@zennotes/shared-domain` packages. The exact archives are vendored under
 `vendor/zennotes/` with their source identity and checksums (`manifest.json`),
 and `package-lock.json` pins the complete install. No source checkout is used.
 The vendored set is the core release
-[core-2.98.0-core.h83757fb1b5f31d3b](https://github.com/ZenNotes/zennotes/releases/tag/core-2.98.0-core.h83757fb1b5f31d3b)
-(desktop commit `b86166f3`, clean tree). Run `npm run
+[core-2.99.0-core.hef116ef949d88d7f](https://github.com/ZenNotes/zennotes/releases/tag/core-2.99.0-core.hef116ef949d88d7f)
+(desktop commit `947c66dd`, clean tree). Run `npm run
 boundaries:check` to verify archives, installed versions, singleton
 editor/React peers, and imports; it refuses an archive built from a dirty
 upstream tree unless `ZEN_ALLOW_DIRTY_CORE=1` is set for a local try-out.

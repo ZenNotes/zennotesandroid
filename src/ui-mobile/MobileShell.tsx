@@ -44,10 +44,11 @@ import { installEditorNativeTyping } from './editor-native-typing'
 import { installWikilinkTouchNavigation } from './wikilink-touch'
 import { SheetHandle } from './SheetHandle'
 import { installImagePaste } from './image-paste'
-import { getStartScreen, setStartScreen, type StartScreen } from './start-screen'
+import { createRestoreLanding, getStartScreen, setStartScreen, type StartScreen } from './start-screen'
 import { useYouTubeLiteEmbeds } from './youtube-embed-shim'
 import { VaultsSheet, promptNewVault } from './MobileDrawer'
 import {
+  activeVault,
   isMobileNoteIndexReady,
   listSwitchableVaults,
   type MobileVaultEntry
@@ -768,7 +769,7 @@ function usePhoneLayoutBoot(): void {
   useEffect(() => {
     if (!isPhoneWidth()) return
     let wasRestored = false
-    let firstLanding = true
+    const restoreLanding = createRestoreLanding()
     // The Home witness, captured BEFORE the store's restore runs. Mobile's
     // Home state persists as `activeTab: null` with tabs kept open behind it
     // — a state desktop can't reach, so the store's restore sanitizer
@@ -803,11 +804,12 @@ function usePhoneLayoutBoot(): void {
       // Panels close, and daily/weekly notes must not auto-summon the
       // calendar over a phone-sized editor (it's one tap away in •••).
       configureWorkspacePresentation({ sidebarVisible: false, noteListVisible: false, automaticCalendar: false })
-      if (!firstLanding) {
+      const landing = restoreLanding(activeVault())
+      if (landing === 'preserve') return
+      if (landing === 'home') {
         goHome()
         return
       }
-      firstLanding = false
       // Cold launch: land where the user left (#2). A persisted null
       // activeTab (or no snapshot, or an unreadable one) means Home;
       // anything else keeps the restored note/view on screen. `null` — the
@@ -1550,6 +1552,7 @@ const DESKTOP_ONLY_COMMAND_TITLES = [
  *  depends on its state. Auto-Reveal scrolls a sidebar the phone does not
  *  have. */
 const PHONE_LAYOUT_HIDDEN_COMMAND_TITLES = [
+  'Customize Note Toolbar', // The phone uses the note action sheet instead.
   'Split Right',
   'Split Down',
   'Switch to Split Mode',

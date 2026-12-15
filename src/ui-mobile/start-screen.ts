@@ -35,3 +35,15 @@ export function setStartScreen(next: StartScreen): void {
     // Storage unavailable: the choice applies to this session only.
   }
 }
+
+/** Restoring a layout also finishes a workspace transition. Keep its selected
+ * tab when the vault instance is unchanged. A new vault opens on Home. */
+export function createRestoreLanding() {
+  let previous: object | undefined
+  return (vault: object): 'launch' | 'preserve' | 'home' => {
+    const last = previous
+    previous = vault
+    if (!last) return 'launch'
+    return last === vault ? 'preserve' : 'home'
+  }
+}

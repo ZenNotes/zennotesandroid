@@ -1550,6 +1550,7 @@ const DESKTOP_ONLY_COMMAND_TITLES = [
  *  depends on its state. Auto-Reveal scrolls a sidebar the phone does not
  *  have. */
 const PHONE_LAYOUT_HIDDEN_COMMAND_TITLES = [
+  'Customize Note Toolbar', // The phone uses the note action sheet instead.
   'Split Right',
   'Split Down',
   'Switch to Split Mode',

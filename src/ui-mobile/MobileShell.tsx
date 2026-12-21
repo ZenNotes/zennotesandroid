@@ -1204,7 +1204,9 @@ function useEdgeSwipeDrawer(): void {
 const GESTURE_NOTE_SURFACE = '.cm-editor, .prose-zen'
 const GESTURE_PANE_CHROME =
   'header, .glass-header, nav, input, textarea, select, [contenteditable], ' +
-  '[data-connections-panel], [data-comments-panel], [data-outline-panel], [data-calendar-panel]'
+  '[data-connections-panel], [data-comments-panel], [data-outline-panel], [data-calendar-panel], ' +
+  // A finger along the journal's timeline picks a day.
+  '[data-one-line-year]'
 
 function gestureSurfaceAt(target: EventTarget | null): 'note' | 'page' | null {
   const el = target as HTMLElement | null
@@ -1896,7 +1898,7 @@ function useDrawerAutoClose(): void {
 // button. Desktop-only sections (Connectors, CLI, Workflows) are hidden by label.
 // ---------------------------------------------------------------------------
 
-// Connectors/CLI are desktop-only integrations, and Workflows is not offered on
+// Connectors/CLI set up other programs on a computer, and Workflows is not offered on
 // mobile (the bridge stubs its methods, so the toggle would only reveal an
 // empty read-only canvas): hidden at any width. Vim and Keymap are for a
 // hardware keyboard, which tablets often have, so only phones hide those.
@@ -1905,7 +1907,7 @@ function useDrawerAutoClose(): void {
 // label, so the rename showed the desktop page on phones until it was named
 // here (settings-sections.test.ts holds these labels against core's).
 const HIDDEN_SETTINGS_SECTIONS = new Set(['Connectors', 'CLI', 'Workflows', 'Vim', 'Keymap'])
-const TABLET_HIDDEN_SETTINGS_SECTIONS = new Set(['Workflows'])
+const TABLET_HIDDEN_SETTINGS_SECTIONS = new Set(['Connectors', 'CLI', 'Workflows'])
 
 /** The same sections by the id app-core puts on each Settings search result
  *  (`data-settings-result-category`, core 2.69). */
@@ -2241,7 +2243,13 @@ function useSystemBackClose(): void {
       if (document.querySelector('.cm-panel.cm-search')) {
         if (runEditorCommand('close-search')) return
       }
-      // 9. Phone navigation: jump history, then up to Home — the same
+      // 9. The journal's look back is a page within its page.
+      const lookBack = document.querySelector<HTMLElement>('[data-one-line-look-back]')
+      if (lookBack) {
+        escape(lookBack)
+        return
+      }
+      // 10. Phone navigation: jump history, then up to Home — the same
       //    fallback order as the header back chevron.
       if (isPhoneWidth()) {
         const s = getShellSnapshot()
@@ -2254,7 +2262,7 @@ function useSystemBackClose(): void {
           return
         }
       }
-      // 10. Home with nothing open: hand back to Android.
+      // 11. Home with nothing open: hand back to Android.
       void CapApp.minimizeApp()
     }
     const sub = CapApp.addListener('backButton', handle)

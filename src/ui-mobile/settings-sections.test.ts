@@ -82,6 +82,8 @@ describe('the Settings mobilizer', () => {
     const sections = source.slice(source.indexOf('const HIDDEN_SETTINGS_SECTIONS'), source.indexOf('function hiddenSubTabTitles('))
     const labels = [...(sections.match(/new Set\(\[([^\]]*)\]\)/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
     assert.deepEqual(labels.sort(), ['CLI', 'Connectors', 'Keymap', 'Vim', 'Workflows'])
+    // A tablet may have a keyboard, but no more of a computer's programs.
+    assert.match(sections, /TABLET_HIDDEN_SETTINGS_SECTIONS = new Set\(\['Connectors', 'CLI', 'Workflows'\]\)/)
     const ids = Object.fromEntries([...(sections.match(/SETTINGS_SECTION_IDS[^{]*\{([^}]*)\}/)?.[1] ?? '').matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]))
     for (const label of labels) {
       assert.ok(modal.includes(`title: "${label}"`), `core still titles a section ${label}`)
@@ -92,7 +94,7 @@ describe('the Settings mobilizer', () => {
 })
 
 const PHONE_SECTION_IDS = new Set(['mcp', 'cli', 'workflows', 'vim', 'keymaps'])
-const TABLET_SECTION_IDS = new Set(['workflows'])
+const TABLET_SECTION_IDS = new Set(['mcp', 'cli', 'workflows'])
 
 class Result implements SearchResultRow {
   readonly classes = new Set<string>()

@@ -16,7 +16,7 @@ import { useWorkspaceSnapshot, openLocalVault, pickLocalVault, refreshRemoteProf
   connectRemoteProfile, changeRemoteVaultPath, deleteRemoteProfile } from '@zennotes/app-core/workspace'
 import { openNote, openAppPage } from '@zennotes/app-core/navigation'
 import { showSearch } from '@zennotes/app-core/commands'
-import { setSettingsVisible } from '@zennotes/app-core/settings'
+import { setSettingsVisible, useSettingsSnapshot } from '@zennotes/app-core/settings'
 import { dismissRootNotice, onVaultRefreshed, rootNoticeDismissed, showRootNotes } from './drawer-root-notice'
 import { confirm as confirmApp, prompt as promptApp } from '@zennotes/app-core/dialogs'
 import { captureMobileWorkspace, reportActionError } from './workspace-context'
@@ -68,6 +68,7 @@ const D = {
   home: 'M3 10.5L12 3l9 7.5M5.5 9v11h13V9',
   tasks: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11',
   quick: 'M13 2L4.5 12.5H11L10 22l8.5-10.5H12L13 2',
+  oneLine: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 12h6',
   tag: 'M20 10l-8.5 8.5a2 2 0 01-2.83 0L3 12.83V5a2 2 0 012-2h7.83L20 10zM7.5 7.5h.01',
   archive: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4',
   trash: 'M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6',
@@ -981,6 +982,7 @@ function MobileDrawerBody(props: {
     go,
     read
   } = props
+  const { oneLineEnabled, oneLineName } = useSettingsSnapshot()
   const lp = useLongPress()
   const [sortOpen, setSortOpen] = useState(false)
   // Long-pressing a row opens its action sheet — the phone's right-click
@@ -1178,6 +1180,12 @@ function MobileDrawerBody(props: {
                 <Icon d={D.quick} />
                 Quick Notes
               </button>
+              {oneLineEnabled && (
+                <button type="button" onClick={() => go(() => openAppPage('one-line'))}>
+                  <Icon d={D.oneLine} />
+                  <span className="zn-truncate">{oneLineName}</span>
+                </button>
+              )}
               {dailyDir && (
                 <button type="button" onClick={() => setPath(dailyDir)}>
                   <Icon d={D.calendar} />

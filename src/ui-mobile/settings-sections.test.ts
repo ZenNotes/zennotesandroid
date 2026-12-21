@@ -71,7 +71,7 @@ describe('the Settings mobilizer', () => {
   const clean = source.slice(source.indexOf('function cleanSettingsContent('), source.indexOf('function mobilizeSettingsPanel('))
 
   it('hides the section rows in the cleanup that re-runs on every change', () => {
-    assert.match(clean, /hideSettingsSectionRows\(aside, HIDDEN_SETTINGS_SECTIONS\)/)
+    assert.match(clean, /hideSettingsSectionRows\(aside, hiddenSections\)/)
   })
 
   // Rows are matched by their visible label, so a renamed section shows its
@@ -81,7 +81,9 @@ describe('the Settings mobilizer', () => {
     const modal = readFileSync(new URL('../../node_modules/@zennotes/app-core/dist/components/SettingsModal.js', import.meta.url), 'utf8')
     const sections = source.slice(source.indexOf('const HIDDEN_SETTINGS_SECTIONS'), source.indexOf('function hiddenSubTabTitles('))
     const labels = [...(sections.match(/new Set\(\[([^\]]*)\]\)/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
-    assert.deepEqual(labels.sort(), ['CLI', 'Connectors', 'Keymap'])
+    assert.deepEqual(labels.sort(), ['CLI', 'Connectors', 'Keymap', 'Vim', 'Workflows'])
+    // A tablet may have a keyboard, but no more of a computer's programs.
+    assert.match(sections, /TABLET_HIDDEN_SETTINGS_SECTIONS = new Set\(\['Connectors', 'CLI', 'Workflows'\]\)/)
     const ids = Object.fromEntries([...(sections.match(/SETTINGS_SECTION_IDS[^{]*\{([^}]*)\}/)?.[1] ?? '').matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]))
     for (const label of labels) {
       assert.ok(modal.includes(`title: "${label}"`), `core still titles a section ${label}`)
@@ -91,7 +93,8 @@ describe('the Settings mobilizer', () => {
   })
 })
 
-const PHONE_SECTION_IDS = new Set(['mcp', 'cli', 'keymaps'])
+const PHONE_SECTION_IDS = new Set(['mcp', 'cli', 'workflows', 'vim', 'keymaps'])
+const TABLET_SECTION_IDS = new Set(['mcp', 'cli', 'workflows'])
 
 class Result implements SearchResultRow {
   readonly classes = new Set<string>()
@@ -107,10 +110,11 @@ class Result implements SearchResultRow {
 }
 
 describe('isHiddenSettingResult', () => {
-  it('hides the settings of a sub-tab the phone hides ("key" listed Vim and Quick capture)', () => {
-    assert.equal(isHiddenSettingResult('editor', 'Exit insert mode with', PHONE_SECTION_IDS, true), true)
-    assert.equal(isHiddenSettingResult('editor', 'Leader key hints', PHONE_SECTION_IDS, true), true)
-    assert.equal(isHiddenSettingResult('editor', 'Quick capture hotkey', PHONE_SECTION_IDS, true), true)
+  it('hides the settings a phone has no page or row for ("key" listed Vim and Quick capture)', () => {
+    assert.equal(isHiddenSettingResult('vim', 'Exit insert mode with', PHONE_SECTION_IDS, true), true)
+    assert.equal(isHiddenSettingResult('workflows', 'Event triggers', PHONE_SECTION_IDS, true), true)
+    assert.equal(isHiddenSettingResult('vault', 'ripgrep binary path', PHONE_SECTION_IDS, true), true)
+    assert.equal(isHiddenSettingResult('quick-notes', 'Quick capture hotkey', PHONE_SECTION_IDS, true), true)
     assert.equal(isHiddenSettingResult('vault', 'Inbox label', PHONE_SECTION_IDS, true), true)
   })
 
@@ -122,17 +126,18 @@ describe('isHiddenSettingResult', () => {
   it('keeps the results of visible sections and rows', () => {
     assert.equal(isHiddenSettingResult('appearance', 'Status bar', PHONE_SECTION_IDS, true), false)
     assert.equal(isHiddenSettingResult('cloud', 'End-to-end encryption', PHONE_SECTION_IDS, true), false)
-    assert.equal(isHiddenSettingResult('editor', 'Quick Note prefix', PHONE_SECTION_IDS, true), false)
+    assert.equal(isHiddenSettingResult('quick-notes', 'Quick Note prefix', PHONE_SECTION_IDS, true), false)
   })
 
   it('needs the section as well as the title', () => {
-    assert.equal(isHiddenSettingResult('appearance', 'Vim mode', PHONE_SECTION_IDS, true), false)
+    assert.equal(isHiddenSettingResult('appearance', 'Quick capture hotkey', PHONE_SECTION_IDS, true), false)
   })
 
   it('gives a tablet back the Vim and Folders settings but not the desktop-only ones', () => {
-    assert.equal(isHiddenSettingResult('editor', 'Vim mode', new Set(), false), false)
+    assert.equal(isHiddenSettingResult('vim', 'Vim mode', TABLET_SECTION_IDS, false), false)
+    assert.equal(isHiddenSettingResult('workflows', 'Event triggers', TABLET_SECTION_IDS, false), true)
     assert.equal(isHiddenSettingResult('vault', 'Inbox label', new Set(), false), false)
-    assert.equal(isHiddenSettingResult('editor', 'Quick capture hotkey', new Set(), false), true)
+    assert.equal(isHiddenSettingResult('quick-notes', 'Quick capture hotkey', new Set(), false), true)
     assert.equal(isHiddenSettingResult('about', 'Updates', new Set(), false), true)
   })
 })
@@ -140,9 +145,9 @@ describe('isHiddenSettingResult', () => {
 describe('hideSettingsSearchResults', () => {
   it('hides the results that lead to hidden pages and keeps the rest', () => {
     const results = [
-      new Result('editor', 'Exit insert mode with'),
-      new Result('editor', 'Quick capture hotkey'),
-      new Result('editor', 'Keep the input method out of normal mode'),
+      new Result('vim', 'Exit insert mode with'),
+      new Result('quick-notes', 'Quick capture hotkey'),
+      new Result('vim', 'Keep the input method out of normal mode'),
       new Result('cloud', 'End-to-end encryption'),
       new Result('mcp', 'Review agent edits')
     ]

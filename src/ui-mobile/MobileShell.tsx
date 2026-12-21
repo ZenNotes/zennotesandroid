@@ -27,7 +27,7 @@ import { sendEscape } from './back-escape'
 import { useEditorPresentation, setEditorMode, hasEditorSelection, runEditorCommand } from '@zennotes/app-core/editor'
 import { getTasksSnapshot, moveTaskToColumn, type KanbanGroupBy } from '@zennotes/app-core/tasks'
 import { runAppCommand, showCommandPalette, showSearch, showTemplates, showOutline } from '@zennotes/app-core/commands'
-import { openNote, openWikilink, openTodayDailyNote } from '@zennotes/app-core/navigation'
+import { openAppPage, openNote, openWikilink, openTodayDailyNote } from '@zennotes/app-core/navigation'
 import { requestTrashNote } from '@zennotes/app-core/notes'
 import { MobileEditorToolbar } from './EditorToolbar'
 import { captureMobileWorkspace, reportActionError } from './workspace-context'
@@ -129,6 +129,7 @@ const ICONS = {
   capture: 'M12 5v14M5 12h14',
   // The drawer's Quick Notes and Tasks faces, so a create reads as its home.
   quick: 'M13 2L4.5 12.5H11L10 22l8.5-10.5H12L13 2',
+  oneLine: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 12h6',
   task: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11',
   search: 'M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z',
   more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
@@ -370,7 +371,7 @@ function ActionSheet({ onClose }: { onClose: () => void }): React.JSX.Element {
  * on phones, so this is its one-tap home.
  */
 function CreateSheet({ onClose }: { onClose: () => void }): React.JSX.Element {
-  const dailyEnabled = useSettingsSnapshot().dailyNotesEnabled
+  const { dailyNotesEnabled: dailyEnabled, oneLineEnabled } = useSettingsSnapshot()
   const run = (fn: () => unknown): void => {
     onClose()
     window.setTimeout(() => void fn(), 30)
@@ -420,6 +421,16 @@ function CreateSheet({ onClose }: { onClose: () => void }): React.JSX.Element {
               >
                 <Icon d={ICONS.calendar} />
                 Daily note
+              </button>
+            )}
+            {oneLineEnabled && (
+              <button
+                type="button"
+                className="zn-mobile-sheet-row"
+                onClick={() => run(() => openAppPage('one-line'))}
+              >
+                <Icon d={ICONS.oneLine} />
+                New line
               </button>
             )}
             <button
@@ -1193,7 +1204,9 @@ function useEdgeSwipeDrawer(): void {
 const GESTURE_NOTE_SURFACE = '.cm-editor, .prose-zen'
 const GESTURE_PANE_CHROME =
   'header, .glass-header, nav, input, textarea, select, [contenteditable], ' +
-  '[data-connections-panel], [data-comments-panel], [data-outline-panel], [data-calendar-panel]'
+  '[data-connections-panel], [data-comments-panel], [data-outline-panel], [data-calendar-panel], ' +
+  // A finger along the journal's timeline picks a day.
+  '[data-one-line-year]'
 
 function gestureSurfaceAt(target: EventTarget | null): 'note' | 'page' | null {
   const el = target as HTMLElement | null
@@ -1882,34 +1895,35 @@ function useDrawerAutoClose(): void {
 // paged flow (section list → detail with a back button). The dialog is a CSS
 // grid of <aside> (nav) + content; mobile.css shows one pane at a time based
 // on data-zn-view, and this hook drives the attribute + injects the back
-// button. Desktop-only sections (Connectors, CLI) are hidden by label.
+// button. Desktop-only sections (Connectors, CLI, Workflows) are hidden by label.
 // ---------------------------------------------------------------------------
 
-// Connectors/CLI are desktop-only integrations; Keymap records hardware keyboard
-// shortcuts, which has no meaning on a soft keyboard (iPad keeps it — hardware
-// keyboards are common there and the desktop settings layout applies ≥768px).
+// Connectors/CLI set up other programs on a computer, and Workflows is not offered on
+// mobile (the bridge stubs its methods, so the toggle would only reveal an
+// empty read-only canvas): hidden at any width. Vim and Keymap are for a
+// hardware keyboard, which tablets often have, so only phones hide those.
 // Connectors was titled MCP until core 2.96.0 (agent skills joined the MCP
 // server there); its id is still `mcp`. Rows are matched by their visible
 // label, so the rename showed the desktop page on phones until it was named
 // here (settings-sections.test.ts holds these labels against core's).
-const HIDDEN_SETTINGS_SECTIONS = new Set(['Connectors', 'CLI', 'Keymap'])
+const HIDDEN_SETTINGS_SECTIONS = new Set(['Connectors', 'CLI', 'Workflows', 'Vim', 'Keymap'])
+const TABLET_HIDDEN_SETTINGS_SECTIONS = new Set(['Connectors', 'CLI', 'Workflows'])
 
 /** The same sections by the id app-core puts on each Settings search result
  *  (`data-settings-result-category`, core 2.69). */
-const SETTINGS_SECTION_IDS: Record<string, string> = { Connectors: 'mcp', CLI: 'cli', Keymap: 'keymaps' }
+const SETTINGS_SECTION_IDS: Record<string, string> = {
+  Connectors: 'mcp', CLI: 'cli', Workflows: 'workflows', Vim: 'vim', Keymap: 'keymaps'
+}
+
+function hiddenSettingsSections(): Set<string> {
+  return isPhoneWidth() ? HIDDEN_SETTINGS_SECTIONS : TABLET_HIDDEN_SETTINGS_SECTIONS
+}
 
 /** Sub-tabs that are desktop features: 'Search' (ripgrep/fzf binaries don't
- *  exist on iOS), 'Quick capture' (its only content is the system-wide
- *  hotkey recorder — no iOS equivalent) and 'Workflows' (not offered on
- *  mobile — the bridge stubs its methods, so the toggle would only reveal an
- *  empty read-only canvas) at any width; 'Vim' (soft keyboards can't do
- *  modal editing) and 'Folders' (renaming system folders — the Vault sub-tab
- *  titled 'System' before the 2.13 settings reorg) on phones; iPads keep
- *  those two. */
+ *  exist on Android) at any width, and 'Folders' (renaming system folders) on
+ *  phones; tablets keep that one. */
 function hiddenSubTabTitles(): Set<string> {
-  return isPhoneWidth()
-    ? new Set(['Search', 'Vim', 'Folders', 'Quick capture', 'Workflows'])
-    : new Set(['Search', 'Quick capture', 'Workflows'])
+  return new Set(isPhoneWidth() ? ['Search', 'Folders'] : ['Search'])
 }
 
 /**
@@ -1921,25 +1935,22 @@ function hiddenSubTabTitles(): Set<string> {
 function cleanSettingsContent(panel: HTMLElement): void {
   // Settings search lists the settings of every section and sub-tab, the
   // hidden ones too: "review" offered Review agent edits and a tap opened the
-  // MCP page the section list hides; "key" offered the Vim and Quick capture
-  // settings whose sub-tabs are hidden. Hide every result that opens a hidden
-  // section (phone width, as below), sub-tab or row (settings-sections.ts).
+  // MCP page the section list hides; "key" offered the Vim settings
+  // and Quick capture hotkey, which are hidden too. Hide every result that
+  // opens a hidden section, sub-tab or row (settings-sections.ts).
   const phone = isPhoneWidth()
-  const hiddenSectionIds = phone
-    ? new Set([...HIDDEN_SETTINGS_SECTIONS].map((label) => SETTINGS_SECTION_IDS[label]))
-    : new Set<string>()
+  const hiddenSections = hiddenSettingsSections()
+  const hiddenSectionIds = new Set([...hiddenSections].map((label) => SETTINGS_SECTION_IDS[label]))
   hideSettingsSearchResults(panel, hiddenSectionIds, phone)
   // Core shows its empty state only when nothing matched; every match hidden
   // gets the same one (settings-sections.ts).
   const results = panel.querySelector('aside nav')
   if (results) syncNoMatchesState<HTMLDivElement>(results)
-  if (phone) {
-    // The section list too: core rebuilds it when the search empties, so a
-    // hide done once at mount let MCP, CLI and Keymap back in after a clear
-    // (settings-sections.ts).
-    const aside = panel.querySelector('aside')
-    if (aside) hideSettingsSectionRows(aside, HIDDEN_SETTINGS_SECTIONS)
-  }
+  // The section list too: core rebuilds it when the search empties, so a hide
+  // done once at mount let MCP, CLI and Keymap back in after a clear
+  // (settings-sections.ts).
+  const aside = panel.querySelector('aside')
+  if (aside) hideSettingsSectionRows(aside, hiddenSections)
   const hidden = hiddenSubTabTitles()
   const tabs = [...panel.querySelectorAll<HTMLElement>('[role="tab"]')]
   for (const tab of tabs) {
@@ -2232,7 +2243,13 @@ function useSystemBackClose(): void {
       if (document.querySelector('.cm-panel.cm-search')) {
         if (runEditorCommand('close-search')) return
       }
-      // 9. Phone navigation: jump history, then up to Home — the same
+      // 9. The journal's look back is a page within its page.
+      const lookBack = document.querySelector<HTMLElement>('[data-one-line-look-back]')
+      if (lookBack) {
+        escape(lookBack)
+        return
+      }
+      // 10. Phone navigation: jump history, then up to Home — the same
       //    fallback order as the header back chevron.
       if (isPhoneWidth()) {
         const s = getShellSnapshot()
@@ -2245,7 +2262,7 @@ function useSystemBackClose(): void {
           return
         }
       }
-      // 10. Home with nothing open: hand back to Android.
+      // 11. Home with nothing open: hand back to Android.
       void CapApp.minimizeApp()
     }
     const sub = CapApp.addListener('backButton', handle)

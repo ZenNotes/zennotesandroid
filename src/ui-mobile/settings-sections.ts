@@ -1,6 +1,6 @@
 /**
  * Settings sections the phone layout keeps out of the section list
- * (Connectors, titled MCP before core 2.96.0, CLI and Keymap; see
+ * (Connectors, titled MCP before core 2.96.0, CLI, Workflows, Vim and Keymap; see
  * HIDDEN_SETTINGS_SECTIONS in MobileShell).
  *
  * The rows were hidden once, when the Settings panel mounted. Core rebuilds
@@ -35,9 +35,9 @@ export function hideSettingsSectionRows(aside: SectionList, hidden: ReadonlySet<
  *
  * Core lists the matching settings of every section and sub-tab, the hidden
  * ones too, and marks each result only with its section
- * (`data-settings-result-category`). A result for a hidden sub-tab (Vim,
- * Quick capture, Search, Workflows, Folders) or a hidden row opened a page
- * without it: "key" offered Exit insert mode with and Quick capture hotkey.
+ * (`data-settings-result-category`). A result for a hidden sub-tab (Search,
+ * Folders) or a hidden row opened a page without it: "key" offered Quick
+ * capture hotkey.
  * With no sub-tab or setting marker on the result, these are matched by
  * section and title, copied from core's subTabs searchIds and from the rows
  * mobile.css hides (settings-sections.test.ts checks every title is still
@@ -58,25 +58,13 @@ const always = (category: string, titles: string[]): HiddenSettingResult[] =>
   titles.map((title) => ({ category, title }))
 
 export const HIDDEN_SETTING_RESULTS: readonly HiddenSettingResult[] = [
-  // Editor's Search, Quick capture and Workflows sub-tabs, at any width.
-  ...always('editor', ['Show tagged blocks in note search', 'Vault text search backend', 'ripgrep binary path', 'fzf binary path']),
-  ...always('editor', ['Quick capture hotkey']),
-  ...always('editor', ['Workflows', 'Event triggers', 'Built-in recipes', 'Guided tutorial']),
+  // Vault's Search sub-tab, at any width.
+  ...always('vault', ['Show tagged blocks in note search', 'Vault text search backend', 'ripgrep binary path', 'fzf binary path']),
   // Rows mobile.css hides at any width.
   ...always('about', ['Updates']),
+  ...always('quick-notes', ['Quick capture hotkey']),
   ...always('appearance', ['Use theme for PDF export']),
-  // Editor's Vim sub-tab and Vault's Folders sub-tab, on phones.
-  ...phoneOnly('editor', [
-    'Vim mode',
-    'Wrapped line motions',
-    'Exit insert mode with',
-    'Sync clipboard with Vim registers',
-    'Keep the input method out of normal mode',
-    'Leader key hints',
-    'Leader hint behavior',
-    'Leader hint duration',
-    'Scroll offset'
-  ]),
+  // Vault's Folders sub-tab, on phones.
   ...phoneOnly('vault', [
     'Inbox label',
     'Quick Notes label',

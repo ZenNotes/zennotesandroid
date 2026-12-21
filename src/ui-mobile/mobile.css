@@ -49,6 +49,15 @@
   display: none !important;
 }
 
+/* It is all its section holds on the Quick Notes page, so the section's title
+   and box go with it. */
+.zn-mobile section:has([data-settings-search-id='quick-capture-hotkey']) {
+  display: none !important;
+}
+.zn-mobile section:has([data-settings-search-id='quick-capture-hotkey']) + section {
+  margin-top: 0 !important;
+}
+
 /* PDF export is desktop-only (Electron); hide its settings section. */
 .zn-mobile section:has(> div > div > [data-settings-search-id='pdf-export-use-theme']),
 .zn-mobile section:has([data-settings-search-id='pdf-export-use-theme']) {
@@ -727,6 +736,11 @@
    the drawer, note title in the pane header). */
 .zn-mobile.zn-phone .glass-titlebar {
   display: none;
+}
+
+/* One line a day: its day arrows end at the right edge, under the circle. */
+.zn-phone [data-one-line-view] nav[aria-label='Days'] {
+  padding-right: 4.5rem;
 }
 
 /* Desktop tab strip → hidden; open notes are reachable via the ••• sheet

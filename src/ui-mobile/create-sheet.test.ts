@@ -24,3 +24,26 @@ describe('The New… sheet', () => {
     assert.match(commands, /id: 'database\.new\.kanban',\n\s+title: 'New Kanban'/)
   })
 })
+
+describe('The One line a day journal', () => {
+  const shell = readFileSync(new URL('./MobileShell.tsx', import.meta.url), 'utf8')
+  const drawer = readFileSync(new URL('./MobileDrawer.tsx', import.meta.url), 'utf8')
+  const navigation = readFileSync(
+    new URL('../../node_modules/@zennotes/app-core/dist/navigation.js', import.meta.url),
+    'utf8'
+  )
+
+  it('opens a page the adopted core has', () => {
+    assert.match(navigation, /case 'one-line':/)
+  })
+
+  it('is offered in the create sheet and the drawer, only while it is on', () => {
+    for (const source of [shell, drawer]) {
+      assert.match(source, /\{oneLineEnabled && \(\s*<button[^]*?openAppPage\('one-line'\)/)
+    }
+  })
+
+  it('goes by the name this vault gives it in the drawer', () => {
+    assert.match(drawer, /<Icon d=\{D\.oneLine\} \/>\s*<span className="zn-truncate">\{oneLineName\}<\/span>/)
+  })
+})

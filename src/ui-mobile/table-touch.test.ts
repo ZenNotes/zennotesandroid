@@ -11,8 +11,10 @@ import postcss from 'postcss'
 const coreDist = new URL('../../node_modules/@zennotes/app-core/dist/', import.meta.url)
 const table = readFileSync(new URL('components/DatabaseTableView.js', coreDist), 'utf8')
 const view = readFileSync(new URL('components/DatabaseView.js', coreDist), 'utf8')
+const formatBar = readFileSync(new URL('components/DatabaseFormatBar.js', coreDist), 'utf8')
 const button = readFileSync(new URL('components/ui/Button.js', coreDist), 'utf8')
-const shell = postcss.parse(readFileSync(new URL('./mobile.css', import.meta.url), 'utf8'))
+const shellSource = readFileSync(new URL('./mobile.css', import.meta.url), 'utf8')
+const shell = postcss.parse(shellSource)
 const coreCss = postcss.parse(readFileSync(new URL('styles/index.css', coreDist), 'utf8'))
 
 function displayWhereNothingHovers(selector: string): string | undefined {
@@ -35,12 +37,12 @@ describe('the database Table on a touch screen', () => {
 
   it('keeps the select column wide enough for its box', () => {
     assert.match(table, /"group\/sa w-10 min-w-10 /)
-    assert.match(table, /_jsx\("td", \{ className: "w-10 min-w-10 /)
+    assert.match(table, /_jsx\("td", \{ className: \[\s*'w-10 min-w-10 /)
   })
 })
 
 describe('the database header on a phone', () => {
-  const tools = ".zn-mobile.zn-phone header.glass-header:has(button[title='Toggle the underlying CSV text']) > .ml-auto"
+  const tools = ".zn-mobile.zn-phone header.glass-header:has(button[title='Show the underlying CSV text']) > .ml-auto"
 
   function shellDeclaration(selector: string, property: string): string | undefined {
     let result: string | undefined
@@ -56,5 +58,32 @@ describe('the database header on a phone', () => {
     assert.match(button, /px-3/)
     assert.equal(shellDeclaration(tools, 'column-gap'), '0.25rem')
     assert.equal(shellDeclaration(`${tools} > button.px-3`, 'padding-inline'), '0.375rem')
+  })
+
+  // Core 2.102 renamed Raw CSV's title. Every rule here missed it, the button was
+  // back on phones and the header took three lines, with every test passing.
+  it('finds the header by the title core gives Raw CSV', () => {
+    assert.ok(view.includes("'Show the underlying CSV text'"))
+    assert.doesNotMatch(shellSource, /Toggle the underlying CSV text/)
+    assert.equal(
+      shellDeclaration(".zn-mobile.zn-phone header.glass-header button[title='Show the underlying CSV text']", 'display'),
+      'none'
+    )
+  })
+
+  // A totals row moves the summary up to where the round button is, over the sum.
+  it('keeps the selection summary clear of the round button, as toasts are', () => {
+    const summary = '.zn-mobile.zn-phone [data-db-selection-summary]'
+    assert.equal(shellDeclaration(summary, 'position'), 'fixed')
+    assert.ok(shellDeclaration(summary, 'bottom'))
+    assert.equal(shellDeclaration(summary, 'bottom'), shellDeclaration('.zn-phone [data-toast-host]', 'bottom'))
+  })
+
+  it('holds the formatting tools on one line', () => {
+    const bar = ".zn-mobile.zn-phone [role='toolbar'][aria-label='Cell formatting']"
+    assert.match(formatBar, /role: "toolbar", "aria-label": "Cell formatting"/)
+    assert.match(formatBar, /"data-db-tool": "number"/)
+    assert.equal(shellDeclaration(bar, 'column-gap'), '0')
+    assert.equal(shellDeclaration(`${bar} > span`, 'display'), 'none')
   })
 })

@@ -2309,7 +2309,7 @@
 /* The database header carries desktop power tools. On phones: title on its
    own line (no more "Un…" crush), views + "+ Row" on the second line;
    Raw CSV and schema editing (+ Field) stay desktop/iPad. */
-.zn-mobile.zn-phone header.glass-header:has(button[title='Toggle the underlying CSV text']) {
+.zn-mobile.zn-phone header.glass-header:has(button[title='Show the underlying CSV text']) {
   flex-wrap: wrap;
   height: auto;
   min-height: 2.75rem;
@@ -2319,7 +2319,7 @@
 }
 
 .zn-mobile.zn-phone
-  header.glass-header:has(button[title='Toggle the underlying CSV text'])
+  header.glass-header:has(button[title='Show the underlying CSV text'])
   > h2 {
   flex: 1 1 auto;
   min-width: 55%;
@@ -2327,7 +2327,7 @@
 }
 
 /* Raw CSV inspection stays desktop; + Field (columns) and + Row remain. */
-.zn-mobile.zn-phone header.glass-header button[title='Toggle the underlying CSV text'] {
+.zn-mobile.zn-phone header.glass-header button[title='Show the underlying CSV text'] {
   display: none !important;
 }
 
@@ -2358,16 +2358,45 @@
    and the ... menu fell to a line of its own. Tighter buttons hold all five on
    one line down to a 360 px screen, the commonest Android width. */
 .zn-mobile.zn-phone
-  header.glass-header:has(button[title='Toggle the underlying CSV text'])
+  header.glass-header:has(button[title='Show the underlying CSV text'])
   > .ml-auto {
   column-gap: 0.25rem;
 }
 
 .zn-mobile.zn-phone
-  header.glass-header:has(button[title='Toggle the underlying CSV text'])
+  header.glass-header:has(button[title='Show the underlying CSV text'])
   > .ml-auto
   > button.px-3 {
   padding-inline: 0.375rem;
+}
+
+/* The table's formatting tools wrap too, and at 411 CSS px "More formatting" fell
+   to a line of its own. Without the dividers and the gaps every tool keeps its
+   size and all ten hold one line down to a 360 px screen. */
+.zn-mobile.zn-phone div:has(> [role='toolbar'][aria-label='Cell formatting']) {
+  padding-inline: 0.375rem;
+}
+
+.zn-mobile.zn-phone [role='toolbar'][aria-label='Cell formatting'] {
+  column-gap: 0;
+}
+
+.zn-mobile.zn-phone [role='toolbar'][aria-label='Cell formatting'] > span {
+  display: none;
+}
+
+.zn-mobile.zn-phone [role='toolbar'][aria-label='Cell formatting'] > [data-db-tool='number'] {
+  padding-inline: 0.375rem;
+}
+
+/* The sum, average and count of a selection floats at the bottom right of the
+   table, the round button's own spot. Core moves it up over a totals row, which
+   put the sum itself under the button, so on a phone it sits where toasts do. */
+.zn-mobile.zn-phone [data-db-selection-summary] {
+  position: fixed;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(0.75rem + 54px + 0.875rem + env(safe-area-inset-bottom) + var(--zn-cloud-footer-height, 0px));
+  max-width: calc(100vw - 2rem);
 }
 
 /* Trash/Archive rows: Restore/Delete crowd the title on a phone — wrap the

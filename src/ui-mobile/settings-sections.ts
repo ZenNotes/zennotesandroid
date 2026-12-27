@@ -63,7 +63,7 @@ export const HIDDEN_SETTING_RESULTS: readonly HiddenSettingResult[] = [
   // Rows mobile.css hides at any width.
   ...always('about', ['Updates']),
   ...always('quick-notes', ['Quick capture hotkey']),
-  ...always('appearance', ['Use theme for PDF export']),
+  ...always('appearance', ['Use theme for PDF export', 'Title bar']),
   // Vault's Folders sub-tab, on phones.
   ...phoneOnly('vault', [
     'Inbox label',
@@ -78,7 +78,7 @@ export const HIDDEN_SETTING_RESULTS: readonly HiddenSettingResult[] = [
   ]),
   // Rows mobile.css hides on phones.
   ...phoneOnly('vault', ['Primary notes location', 'View settings', 'Default drawings location']),
-  ...phoneOnly('appearance', ['Dark sidebar', 'Sidebar arrows', 'Title bar'])
+  ...phoneOnly('appearance', ['Dark sidebar', 'Sidebar arrows'])
 ]
 
 export interface SearchResultRow {

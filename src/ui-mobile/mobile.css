@@ -732,10 +732,78 @@
   display: block;
 }
 
-/* The desktop window title bar is redundant on a phone (vault name lives in
-   the drawer, note title in the pane header). */
-.zn-mobile.zn-phone .glass-titlebar {
+/* The desktop window title bar is redundant on every device here: a phone has
+   the vault's name in the drawer and the note's title in the pane header, and
+   a tablet names the note in its tab and in the path under it. Under the
+   system's status bar it was a third copy, 44dp tall. */
+.zn-mobile .glass-titlebar {
   display: none;
+}
+
+/* ---- Tablet: the bottom edge ----------------------------------------------
+   Core pads the whole frame by the navigation bar, which left a blank strip
+   under the sidebar and the page. With gesture navigation the frame runs to
+   the screen edge instead, and whatever ends there clears the handle itself:
+   a view's scroller by ending with the inset, a bar by a small lift.
+   Navigation buttons (48dp, or a taller pinned taskbar) take the taps meant
+   for what is under them, so there the frame still stops above them. CSS sees
+   only the inset's size: the clamp is 0 up to 40dp and the whole inset past
+   it; a gesture handle's inset is 24 to 32dp.
+   The scrollers' variable sits on the workspace row, not the shell, so the
+   dialogs and palettes beside it get no clearance they do not need. */
+.zn-mobile:not(.zn-phone) .zn-app-shell {
+  --zn-nav-buttons: clamp(
+    0px,
+    (env(safe-area-inset-bottom, 0px) - 40px) * 1000,
+    env(safe-area-inset-bottom, 0px)
+  );
+  --zn-nav-handle: calc(env(safe-area-inset-bottom, 0px) - var(--zn-nav-buttons));
+  padding-bottom: var(--zn-nav-buttons);
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 {
+  --zn-shell-bottom: var(--zn-nav-handle);
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 [class~='flex-1'][class*='overflow-y-auto']::after,
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 [class~='flex-1'][class~='overflow-auto']::after,
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 [data-preview-scroll]::after {
+  content: '';
+  display: block;
+  flex: none;
+  grid-column: 1 / -1;
+  height: var(--zn-shell-bottom);
+}
+
+/* These end above something else: the sidebar's list above its footer, the
+   panes above the status bar, a board's card list inside its column, and
+   everything while the keyboard covers the handle. */
+.zn-mobile:not(.zn-phone) .zn-app-shell .zn-sidebar-scroll,
+.zn-mobile:not(.zn-phone) .zn-app-shell :has(> div.h-8.shrink-0.justify-between.text-xs),
+.zn-mobile:not(.zn-phone) .zn-app-shell [data-kanban-column-id],
+.zn-mobile:not(.zn-phone) .zn-app-shell [data-db-board-column],
+.zn-mobile.zn-kb-open:not(.zn-phone) .zn-app-shell > .flex-1 {
+  --zn-shell-bottom: 0px;
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell [class*='overflow-x-auto']:has(> [data-kanban-column-id]) {
+  padding-bottom: max(0.75rem, var(--zn-shell-bottom, 0px));
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell [class*='overflow-x-auto']:has(> [data-db-board-column]) {
+  padding-bottom: max(1rem, var(--zn-shell-bottom, 0px));
+}
+
+/* Vim's command line, the last line of the page with no status bar under it. */
+.zn-mobile:not(.zn-phone) .zn-app-shell .cm-panels-bottom {
+  padding-bottom: var(--zn-shell-bottom, 0px);
+}
+
+/* The handle's line sits in the middle of the inset, level with the status
+   bar's text, so the bar is lifted clear of it. The sidebar's footer is tall
+   enough as it is. */
+.zn-mobile:not(.zn-phone) .zn-app-shell div.h-8.shrink-0.justify-between.text-xs {
+  margin-bottom: min(1rem, var(--zn-nav-handle));
 }
 
 /* One line a day: its day arrows end at the right edge, under the circle. */
@@ -1528,6 +1596,27 @@
   animation: zn-sheet-up 0.26s cubic-bezier(0.32, 0.72, 0.22, 1);
 }
 
+/* A section's page scrolls to the screen edge and ends clear of the gesture
+   handle,
+   instead of being cut off above a blank strip. The list page keeps its
+   padding: its last line is a fixed note. */
+.zn-mobile.zn-phone [data-zn-settings][data-zn-view='detail'] {
+  /* The inset with navigation buttons, 0 with gestures: see the tablet's
+     bottom edge above. */
+  --zn-nav-buttons: clamp(
+    0px,
+    (env(safe-area-inset-bottom, 0px) - 40px) * 1000,
+    env(safe-area-inset-bottom, 0px)
+  );
+  padding-bottom: var(--zn-nav-buttons);
+}
+
+.zn-mobile.zn-phone [data-zn-settings][data-zn-view='detail'] .overflow-y-auto.px-7.py-6::after {
+  content: '';
+  display: block;
+  height: calc(env(safe-area-inset-bottom, 0px) - var(--zn-nav-buttons));
+}
+
 .zn-mobile.zn-phone [data-zn-settings] > aside {
   border-right: none !important;
 }
@@ -2012,9 +2101,9 @@
   display: none !important;
 }
 
-/* The title bar is always hidden on phones (.glass-titlebar above), so its
-   switch would change nothing there; tablets show the bar and keep it. */
-.zn-mobile.zn-phone [data-settings-search-id='window-title-bar'] {
+/* The title bar is always hidden (.glass-titlebar above), so its switch
+   would change nothing. */
+.zn-mobile [data-settings-search-id='window-title-bar'] {
   display: none !important;
 }
 

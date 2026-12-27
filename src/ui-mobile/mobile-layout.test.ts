@@ -254,3 +254,27 @@ test('the keyboard never hides the header that holds the rename field, and never
   })
   assert.equal(hidingRules, 1)
 })
+
+test('a tablet has no title bar, and its frame reaches the screen edge unless navigation buttons are there', () => {
+  assert.equal(declaration('.zn-mobile .glass-titlebar', 'display'), 'none')
+  const shell = '.zn-mobile:not(.zn-phone) .zn-app-shell'
+  assert.equal(declaration(shell, 'padding-bottom'), 'var(--zn-nav-buttons)')
+  const clamp = declaration(shell, '--zn-nav-buttons')?.replace(/\s+/g, ' ')
+  assert.match(clamp ?? '', /^clamp\( 0px, \(env\(safe-area-inset-bottom, 0px\) - 40px\) \* 1000, env\(safe-area-inset-bottom, 0px\) \)$/)
+  // Views end with the clearance the frame no longer gives them.
+  const spacer = groupedDeclaration(`${shell} > .flex-1 [data-preview-scroll]::after`, 'height')
+  assert.equal(spacer, 'var(--zn-shell-bottom)')
+  // A pane above the status bar, and anything above the keyboard, needs none.
+  for (const above of [
+    `${shell} :has(> div.h-8.shrink-0.justify-between.text-xs)`,
+    '.zn-mobile.zn-kb-open:not(.zn-phone) .zn-app-shell > .flex-1'
+  ]) {
+    assert.equal(groupedDeclaration(above, '--zn-shell-bottom'), '0px', above)
+  }
+})
+
+test('a Settings page scrolls to the screen edge on a phone, and its end clears the bar there', () => {
+  const page = ".zn-mobile.zn-phone [data-zn-settings][data-zn-view='detail']"
+  assert.equal(declaration(page, 'padding-bottom'), 'var(--zn-nav-buttons)')
+  assert.equal(declaration(`${page} .overflow-y-auto.px-7.py-6::after`, 'height'), 'calc(env(safe-area-inset-bottom, 0px) - var(--zn-nav-buttons))')
+})
